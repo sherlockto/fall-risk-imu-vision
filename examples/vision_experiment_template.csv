@@ -1,0 +1,2 @@
+sample_id,image_path,imu_score,true_label,vision_json
+demo_high,examples/test_fall_risk.jpg,0.83,1,examples/vision_result_example.json

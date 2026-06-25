@@ -1,0 +1,12 @@
+{
+  "risk_score": 0.72,
+  "risk_level": "high",
+  "posture": "elderly person standing near clutter",
+  "hazards": [
+    "floor obstacle",
+    "unsupported standing"
+  ],
+  "confidence": 0.82,
+  "explanation": "The person appears close to obstacles and lacks visible support.",
+  "recommended_action": "Remind the person to hold support and clear the walking path."
+}
