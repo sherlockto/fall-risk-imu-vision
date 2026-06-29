@@ -1,110 +1,93 @@
 # FallProject
 
-CNN-BiLSTM-Attention based fall detection for 6-axis IMU time-series data.
+FallProject is a compact research project for fall-risk perception. The current
+main result is a 6-axis IMU fall detector trained on HAR-UP and SisFall, followed
+by a Doubao vision module for multimodal risk fusion.
 
-The project supports two preprocessing/training pipelines:
+The paper story is:
 
-- SisFall: subject-based split with train-only standardization.
-- HAR-UP: group-based split by `(Subject, Activity, Trial)` with train-only standardization.
+```text
+single-dataset IMU baselines
+-> cross-dataset generalization problem
+-> source-balanced and class-balanced joint training
+-> deployment threshold calibration
+-> IMU fall-event detection + Doubao visual scene warning
+```
 
 ## Project Layout
 
 ```text
-datasets/
-  harup_dataset.py          Generic NumPy time-series Dataset
-  preprocess_harup.py       HAR-UP preprocessing
-  preprocess_sisfall.py     SisFall preprocessing
-networks/
-  attention.py              Temporal attention layer
-  cnn_bilstm_attention.py   CNN-BiLSTM-Attention classifier
-train/
-  train_harup_f.py          HAR-UP training script
-  train_sisfall.py          SisFall training script
-risk_fusion/                Doubao vision and IMU-vision risk fusion
-experiments/                Batch experiment scripts
-docs/                       Experiment instructions
-models/                     Saved checkpoints
-processed/                  Processed HAR-UP arrays
-processed_sisfall/          Processed SisFall arrays
-results/                    HAR-UP metrics and plots
-results_sisfall/            SisFall metrics and reports
+datasets/      Raw-data preprocessing and NumPy time-series dataset loading
+models/        CNN-BiLSTM-Attention model and DANN comparison components
+experiments/   Reproducible IMU, threshold, summary, and fusion experiments
+fusion/        Doubao vision call, prompt, and IMU-vision risk fusion logic
+docs/          Research story, experiment commands, and deployment strategy
+examples/      Small fusion input/output examples
+data/          Local raw HAR-UP and SisFall data, ignored by git
+artifacts/     Generated arrays, checkpoints, metrics, plots, ignored by git
 ```
 
 ## Setup
-
-Create a Python environment and install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Install the PyTorch build that matches your CUDA version if GPU training is needed.
+Install the PyTorch build that matches the local CUDA version if GPU training is
+needed.
 
 ## Data
 
 Expected raw data locations:
 
-- SisFall: `data/SisFall/`
 - HAR-UP: `data/CompleteDataSet.csv`
+- SisFall: `data/SisFall/`
 
-Generated arrays are saved under `processed_sisfall/` and `processed/`.
+Processed arrays are written to:
 
-## Run
+- `artifacts/processed/harup/`
+- `artifacts/processed/sisfall/`
 
-Preprocess SisFall:
+## Main Commands
 
-```bash
-python datasets/preprocess_sisfall.py
-```
-
-Train/evaluate SisFall:
-
-```bash
-python train/train_sisfall.py
-```
-
-Preprocess HAR-UP:
+Preprocess both datasets:
 
 ```bash
 python datasets/preprocess_harup.py
+python datasets/preprocess_sisfall.py
 ```
 
-Train/evaluate HAR-UP:
+Train the selected IMU backbone:
 
 ```bash
-python train/train_harup_f.py
+python experiments/train_imu_experiment.py --experiment-name combined_balanced_tuned --method joint --train-sources harup sisfall --eval-sources harup sisfall --epochs 30 --batch-size 256 --learning-rate 0.001 --weight-decay 0.0001 --patience 8 --label-smoothing 0.02 --balanced-sampler
 ```
 
-Batch IMU-vision fusion experiment:
+Run offline IMU-vision fusion:
 
 ```bash
-python experiments/batch_vision_experiment.py --input examples/vision_experiment_template.csv
+python experiments/batch_vision_experiment.py --input examples/vision_experiment_template.csv --threshold-calibration artifacts/results/imu/combined_balanced_tuned/threshold_calibration.json
 ```
 
-See `docs/EXPERIMENT_GUIDE.md` for the full PyCharm experiment workflow.
-
-Combined HAR-UP + SisFall IMU experiment:
+Run one real checkpoint inference from an IMU window and a cached vision result:
 
 ```bash
-python experiments/train_imu_experiment.py --experiment-name combined_balanced_tuned --train-sources harup sisfall --eval-sources harup sisfall --balanced-sampler
+python experiments/run_multimodal_inference.py --imu-npy artifacts/processed/harup/X_test.npy --imu-index 16 --vision-json examples/vision_result_normal.json
 ```
 
-See `docs/IMU_COMBINED_EXPERIMENT.md` for the combined-dataset optimization
-results and analysis.
+## Key Documents
 
-## Model
+- `docs/RESEARCH_STORY.md`: concise thesis/report narrative.
+- `docs/EXPERIMENTS.md`: reproducible commands and output locations.
+- `docs/DEPLOYMENT_ADAPTATION_STRATEGY.md`: new-sensor calibration guidance.
 
-Input shape is `(batch, 128, 6)`.
+## Selected IMU Model
 
-The model applies:
+The final IMU backbone for the fusion system is:
 
-1. 1D CNN feature extraction.
-2. Two-layer bidirectional LSTM.
-3. Temporal attention pooling.
-4. Fully connected binary classifier.
+```text
+artifacts/results/imu/combined_balanced_tuned/best_model.pth
+```
 
-## Notes
-
-- Paths are derived from the project root instead of hard-coded machine-specific directories.
-- HAR-UP preprocessing now avoids scaler leakage by fitting `StandardScaler` only on training windows.
-- HAR-UP splitting is group-based, so windows from the same `(Subject, Activity, Trial)` group stay in the same split.
+It keeps the model structure stable and improves generalization mainly through
+balanced use of HAR-UP and SisFall.

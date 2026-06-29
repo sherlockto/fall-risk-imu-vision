@@ -22,7 +22,9 @@ CSV_PATH = os.path.join(
 
 SAVE_DIR = os.path.join(
     BASE_DIR,
-    "processed"
+    "artifacts",
+    "processed",
+    "harup"
 )
 
 WINDOW_SIZE = 128

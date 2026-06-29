@@ -1,12 +1,14 @@
 {
-  "risk_score": 0.72,
+  "risk_score": 0.82,
   "risk_level": "high",
-  "posture": "elderly person standing near clutter",
+  "risk_type": "environmental_hazard",
+  "posture": "elderly person sitting near a cluttered wet floor",
   "hazards": [
-    "floor obstacle",
-    "unsupported standing"
+    "wet floor",
+    "floor obstacle"
   ],
-  "confidence": 0.82,
-  "explanation": "The person appears close to obstacles and lacks visible support.",
-  "recommended_action": "Remind the person to hold support and clear the walking path."
+  "image_fall_evidence": "none",
+  "confidence": 0.86,
+  "explanation": "The image shows environmental hazards, but no image-only evidence of a completed fall.",
+  "recommended_action": "Warn the person before standing and clear the wet floor and obstacles."
 }

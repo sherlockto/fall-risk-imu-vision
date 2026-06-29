@@ -1,2 +1,6 @@
-sample_id,image_path,imu_score,true_label,vision_json
-demo_high,examples/test_fall_risk.jpg,0.83,1,examples/vision_result_example.json
+sample_id,image_path,imu_score,true_event_label,true_warning_label,vision_json
+normal_demo,,0.08,0,0,examples/vision_result_normal.json
+scene_warning_demo,,0.08,0,1,examples/vision_result_example.json
+ambiguous_posture_demo,,0.08,0,1,examples/vision_result_ambiguous_posture.json
+fall_event_demo,,0.83,1,1,examples/vision_result_normal.json
+fall_with_scene_hazard_demo,,0.83,1,1,examples/vision_result_example.json

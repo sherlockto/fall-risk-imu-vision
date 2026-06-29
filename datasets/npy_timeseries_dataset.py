@@ -5,13 +5,15 @@ from torch.utils.data import Dataset
 
 
 class NpyTimeSeriesDataset(Dataset):
+    """Load preprocessed NumPy IMU windows and binary labels."""
 
-    def __init__(self,
-                 x_path,
-                 y_path):
+    def __init__(
+            self,
+            x_path,
+            y_path
+    ):
 
         self.X = np.load(x_path)
-
         self.Y = np.load(y_path)
 
     def __len__(self):
@@ -33,5 +35,4 @@ class NpyTimeSeriesDataset(Dataset):
         return x, y
 
 
-# Backward-compatible alias used by the existing training scripts.
 HARUPDataset = NpyTimeSeriesDataset

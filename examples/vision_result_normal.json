@@ -1,0 +1,11 @@
+{
+  "risk_score": 0.08,
+  "risk_level": "low",
+  "risk_type": "normal",
+  "posture": "elderly person sitting steadily in a clear room",
+  "hazards": [],
+  "image_fall_evidence": "none",
+  "confidence": 0.92,
+  "explanation": "The person appears stable and no obvious environmental fall hazard is visible.",
+  "recommended_action": "Continue routine monitoring."
+}

@@ -1,0 +1,14 @@
+{
+  "risk_score": 0.55,
+  "risk_level": "medium",
+  "risk_type": "possible_fall_posture",
+  "posture": "person crouching with both hands touching the floor",
+  "hazards": [
+    "hands on floor",
+    "uncertain low posture"
+  ],
+  "image_fall_evidence": "uncertain",
+  "confidence": 0.62,
+  "explanation": "The low posture needs attention, but one frame cannot distinguish a fall from cleaning or intentional crouching.",
+  "recommended_action": "Ask whether the person needs help and verify the recent IMU sequence."
+}

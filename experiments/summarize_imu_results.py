@@ -1,3 +1,5 @@
+"""Summarize completed IMU experiments into tables and comparison plots."""
+
 import argparse
 import json
 from pathlib import Path
@@ -10,6 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_experiment(exp_dir: Path) -> pd.DataFrame:
+    """Read one experiment's test metrics and tag rows with its directory name."""
     metrics_path = exp_dir / "test_metrics.csv"
     df = pd.read_csv(metrics_path)
     df.insert(
@@ -25,10 +28,12 @@ def plot_metric_bars(
         df: pd.DataFrame,
         output_dir: Path
 ) -> None:
+    """Create one grouped metric chart for each evaluated data source."""
     metrics = [
         "accuracy",
         "precision",
         "recall",
+        "miss_rate",
         "specificity",
         "f1",
         "auc",
@@ -37,6 +42,7 @@ def plot_metric_bars(
     for source in df["source"].unique():
         subset = df[df["source"] == source].copy()
 
+        # Each source gets a chart comparing all requested experiments side by side.
         plt.figure(
             figsize=(10, 5)
         )
@@ -77,6 +83,7 @@ def plot_metric_bars(
 
 
 def main():
+    """Collect experiment metrics, save summary artifacts, and print a table."""
     parser = argparse.ArgumentParser(
         description="Summarize IMU experiment metrics."
     )
@@ -87,7 +94,7 @@ def main():
     )
     parser.add_argument(
         "--output-dir",
-        default="results_imu/summary"
+        default="artifacts/results/imu/summary"
     )
 
     args = parser.parse_args()
@@ -100,11 +107,12 @@ def main():
 
     frames = [
         read_experiment(
-            PROJECT_ROOT / "results_imu" / name
+            PROJECT_ROOT / "artifacts" / "results" / "imu" / name
         )
         for name in args.experiments
     ]
 
+    # Concatenate before exporting so downstream analysis has one canonical file.
     df = pd.concat(
         frames,
         ignore_index=True
@@ -141,6 +149,7 @@ def main():
                 "accuracy",
                 "precision",
                 "recall",
+                "miss_rate",
                 "specificity",
                 "f1",
                 "auc",

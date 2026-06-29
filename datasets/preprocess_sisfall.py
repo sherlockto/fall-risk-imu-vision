@@ -23,7 +23,9 @@ DATA_ROOT = os.path.join(
 
 SAVE_DIR = os.path.join(
     BASE_DIR,
-    "processed_sisfall"
+    "artifacts",
+    "processed",
+    "sisfall"
 )
 
 WINDOW_SIZE = 128
